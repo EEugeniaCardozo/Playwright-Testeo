@@ -1,53 +1,94 @@
 import {test, expect} from "@playwright/test";
 
 
-test("pruebaEjemplo with PlayWight",async({page})=> {
+test("pruebaEjemplo--004 Carrito de Compras",async({page})=> {
 
    await page.goto("https://practicesoftwaretesting.com/");
    
 await expect(page).toHaveTitle("Practice Software Testing - Toolshop - v5.0");
-await page.getByText("Iniciar sesión").click();
+await page.getByRole('link', { name: "Iniciar sesión"}).click();
 //Complete Users and password
-await page.locator('input[id="email"]').fill("customer3@practicesoftwaretesting.com");
+await page.getByTestId("email").fill("customer3@practicesoftwaretesting.com");
 
-await page.locator('input[id="password"]').fill("pass123");
+await page.getByTestId("password").fill("pass123");
 
-await page.locator('input[type="submit"][value="Iniciar sesión"]').click();
+await page.getByTestId("login-submit").click();
 //verify that the user is going to the home page
 
-await expect(page.locator("h1[data-test='page-title']")).toContainText("Mi cuenta");
+await expect(page.getByTestId("page-title")).toContainText("Mi cuenta");
 
 //Click en home
 await page.getByTestId("nav-home").click();
-//order de A-Z
-await page.locator("select[class='form-select']").selectOption({value:"name,asc" });
 
-//get the list by clicking on home
-const itemsAntes = page.locator('[data-test="product-name"]');
-await expect(itemsAntes.first()).not.toHaveText('');
-const textoInicialPrimero = await itemsAntes.first().textContent();
-console.log(itemsAntes);
-console.log(textoInicialPrimero);
+//search product
+await page.getByTestId("search-query").fill("Measure");
 
+//click on search
+await page.getByTestId("search-submit").click();
 
+//container card
+const Tarjetita= page.locator ('[data-test="search_completed"] a.card');
 
-//validation
-const items = page.locator("[data-test='product-name']");
-await expect(items.first()).not.toHaveText('textoInicialPrimero');
-const nombreProducto = await itemsAntes.allTextContents();
-console.log(nombreProducto);
+await expect(Tarjetita.first()).not.toHaveText('');
 
 
+//count cards
+const cantidadTarjetitas = await Tarjetita.count();
+if(cantidadTarjetitas > 0){
+   //create an order
+const aleatorioIndex = Math.floor(Math.random() * cantidadTarjetitas);
+//click on the card select
+await Tarjetita.nth(aleatorioIndex).click();
+}
+   else {
+      throw new Error("No se encontraron tarjetas de productos para seleccionar.");
+}
 
-//you get the texts from the page  
-const actualTitles = (await items.allTextContents()).map(text => text.trim());
-
-// creates a copy of the array and sorts it   
-const expectedTitles= [...actualTitles].sort((a, b) => a.localeCompare(b));
-
-// compares the two arrays
-expect(actualTitles).toEqual(expectedTitles);
+await page.getByTestId("add-to-cart").click();
 
 
+//verfy that the product is added to the cart
+const cartAdd= page.getByRole('alert', {name: 'Producto añadido al carrito.'});
+await expect(cartAdd).toBeVisible();
+
+//Click en home
+await page.getByTestId("nav-home").click();
+
+//search product
+await page.getByTestId("search-query").fill("chisels");
+
+//click on search
+await page.getByTestId("search-submit").click();
+
+//container card
+const Tarjet = page.locator ('[data-test="search_completed"] a.card');
+
+await expect(Tarjet.first()).not.toHaveText('');
+
+
+//count cards
+const cantidadTarjet = await Tarjet.count();
+if(cantidadTarjet > 0){
+   //create an order
+const aleatorioIndex = Math.floor(Math.random() * cantidadTarjet);
+//click on the card select
+await Tarjet.nth(aleatorioIndex).click();
+}
+   else {
+      throw new Error("No se encontraron tarjetas de productos para seleccionar.");
+}
+
+await page.getByTestId("add-to-cart").click();
+
+
+//verfy that the product is added to the cart
+const cartAñadir= page.getByRole('alert', {name: 'Producto añadido al carrito.'});
+await expect(cartAñadir).toBeVisible();
+
+//click on shopping cart
+await page.getByTestId("nav-cart").click();
+
+//verify that stay in shopping cart
+await page.getByTestId("proceed-1").click();
 
 });
